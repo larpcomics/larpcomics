@@ -454,10 +454,16 @@ function iniciar(){
   chave=$("#lp").value.trim();base="https://api.github.com/repos/"+encodeURIComponent(user())+"/"+REPO;
   try{data=await carrega()}catch(x){free();return say(x.status===401?"Token inválido ou vencido.":x.status===404?"Não achei o repositório "+REPO+" com esse usuário e token.":x.status===403?"O GitHub recusou o acesso. Confira as permissões ou espere um pouco.":"Não consegui falar com o GitHub.")}
   try{await migra()}catch{alert("Algumas fichas antigas deste navegador não foram enviadas. Elas continuam guardadas aqui.")}
+  try{localStorage.setItem("larp-acesso",JSON.stringify([user(),chave]))}catch{}
   $("#lp").value="";say("");free();ready=true;unlock();render()};
- $("#out").onclick=()=>location.reload();
+ $("#out").onclick=()=>{try{localStorage.removeItem("larp-acesso")}catch{}location.reload()};
  for(const [t,f] of [["Baixar backup",exportar],["Importar backup",importar]]){const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=f;$("#out").after(b)}
  say("");free();
+ // entra sozinho se este aparelho já fez login
+ let salvo;try{salvo=JSON.parse(localStorage.getItem("larp-acesso"))}catch{}
+ if(salvo){$("#lu").value=salvo[0];$("#lp").value=salvo[1];form.requestSubmit()}
+ // busca mudanças feitas em outros aparelhos
+ setInterval(()=>document.dispatchEvent(new Event("visibilitychange")),30000);
 }
 
 iniciar();
